@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn footnotes and endnotes into an editable, alphabetized bibliography. Free, private, and designed for humanities research.">
+<meta name="theme-color" content="#f7f7f4">
+<title>Works Cited Generator</title>
+<style>
+:root{color-scheme:light;--ink:#212522;--muted:#68716b;--border:#dfe3dd;--paper:#fff;--bg:#f7f7f4;--teal:#275b4b;--teal-dark:#194336;--tint:#eaf1ed;--warn:#775b27;--warn-bg:#fff6d9;--radius:12px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.45;cursor:default} button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid #70a993;outline-offset:3px}
+main{max-width:1080px;margin:auto;padding:54px 28px 28px}
+header{display:flex;gap:17px;align-items:flex-start;margin-bottom:31px}
+.mark{height:47px;width:47px;flex:none;display:grid;place-items:center;border:1px solid #cfdacf;border-radius:10px;color:var(--teal);background:var(--tint);font-family:Georgia,serif;font-size:37px;line-height:1;padding-bottom:9px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(32px,4.5vw,47px);letter-spacing:-1.6px;line-height:1.12;margin:0 0 8px}
+header p{color:var(--muted);margin:0;font-size:15px}
+.upload{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:17px 19px;display:flex;align-items:center;gap:17px;box-shadow:0 1px 2px #20282007}
+.upload.dragging{border-color:var(--teal);background:var(--tint);outline:2px dashed var(--teal)}
+.upload-label{min-width:0;flex:1}
+.file-title{font-weight:650;word-break:break-word}
+.subtle{font-size:12px;color:var(--muted)}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal);color:white;border:1px solid var(--teal);padding:10px 15px;border-radius:7px;font-weight:650;white-space:nowrap;min-height:43px}
+.primary:hover:not(:disabled){background:var(--teal-dark)}
+.icon{font-size:19px;font-weight:400;line-height:1}
+.secondary{background:#fff;color:var(--teal-dark);border:1px solid #cbd8d0;border-radius:7px;padding:8px 13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.secondary:hover:not(:disabled){background:var(--tint)}
+.textbtn{border:0;background:transparent;color:var(--teal);padding:4px 0;font-weight:600}
+.textbtn:hover{text-decoration:underline}
+.actionsline{display:flex;align-items:center;gap:14px;margin:10px 4px 26px;font-size:13px;flex-wrap:wrap}
+.actionsline .privacy{margin-left:auto}
+.message{display:none;padding:11px 15px;margin:10px 0;background:#fdf0ee;color:#883f36;border:1px solid #e7c5c0;border-radius:8px;font-size:14px}
+.message.show{display:block}
+.paste-panel{background:white;display:none;border:1px solid var(--border);border-radius:10px;padding:16px;margin:0 0 20px}
+.paste-panel.show{display:block}
+.paste-panel label{display:block;font-weight:650;margin-bottom:8px}
+textarea{width:100%;min-height:128px;border:1px solid var(--border);resize:vertical;padding:11px;border-radius:7px;margin-bottom:10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:19px;align-items:start}
+.panel{border:1px solid var(--border);border-radius:var(--radius);background:white;overflow:hidden;box-shadow:0 1px 2px #20282007}
+.panelhead{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;line-height:1.25;font-weight:650;margin:0}
+.panelhead p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+#copyButtons{display:flex;gap:7px}
+#output{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.7;min-height:365px;padding:29px 28px;overflow-wrap:anywhere}
+#output:not(.empty) p{margin:0 0 14px;padding-left:1.45em;text-indent:-1.45em}
+#output:not(.empty) p:last-child{margin-bottom:0}
+#output.empty{display:grid;place-items:center;text-align:center;color:var(--muted);font-family:system-ui,sans-serif}
+#output.empty .empty-inner{max-width:270px;font-size:14px}
+#output.empty .empty-symbol{display:block;font-size:30px;color:#82948a;margin:0 auto 14px;line-height:1}
+.placeholder{color:#80560f;background:var(--warn-bg);border-radius:2px;text-decoration:none;font-family:system-ui,sans-serif;font-size:.8em;font-weight:650;white-space:normal;letter-spacing:.012em;padding:1px 3px}
+.foot{padding:10px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sidebar{padding:20px}
+.sidebar h2{margin-bottom:15px}
+fieldset{border:0;padding:0;margin:0}
+.option{position:relative;display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;padding:11px 10px;margin-bottom:7px;gap:9px;cursor:pointer;line-height:1.3}
+.option:has(input:checked){background:var(--tint);border-color:#91b4a3}
+.option:hover{border-color:#91b4a3}
+.option input{accent-color:var(--teal);margin:0;flex:none;width:16px;height:16px}
+.option b{font-size:14px;display:block}
+.option small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin:0}
+.stats{margin:0 0 17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.stat{border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:white}
+.stat strong{color:var(--ink);font-weight:650}
+.stat.warn{color:var(--warn);border-color:#e8d8a9;background:#fff9e8}
+.review{margin-top:21px;background:white;border:1px solid var(--border);border-radius:10px;padding:14px 17px}
+.review summary{cursor:pointer;font-weight:600;font-size:14px}
+.review summary::marker{color:var(--teal)}
+.review-list{padding-top:8px}
+.review-item{padding:12px 0;border-top:1px solid var(--border)}
+.review-item:first-child{border-top:0}
+.review-item p{margin:3px 0;font-size:13px;overflow-wrap:anywhere}
+.review-item .raw{color:var(--muted)}
+.review-item .reason{font-size:12px;color:var(--warn)}
+footer{padding:26px 2px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+footer a{color:var(--teal);text-decoration:none} footer a:hover{text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:740px){main{padding:32px 16px}header{gap:11px;margin-bottom:24px}.mark{width:38px;height:38px;font-size:30px}.workspace{grid-template-columns:1fr}.sidebar{grid-row:1}.sidebar fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sidebar .option{margin:0}.sidebar hr,.sidebar .note{display:none}#output{min-height:320px;padding:20px}.upload{padding:13px;flex-wrap:wrap}.upload-label{flex-basis:130px}.actionsline .privacy{margin-left:0;flex-basis:100%}.panelhead{padding:14px}.foot{padding:10px 14px}}
+@media(max-width:390px){#copyButtons .secondary{font-size:12px;padding:7px 8px}.upload .primary{width:100%}.sidebar .option small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark" aria-hidden="true">“</div><div><h1>Works Cited Generator</h1><p>Turn your footnotes and endnotes into an alphabetized bibliography.</p></div></header>
+<section class="upload" id="dropZone" aria-label="Upload document">
+  <input type="file" id="file" accept=".docx,.docm,.doc,.odt,.rtf,.txt" hidden>
+  <button class="primary" id="upload"><span class="icon" aria-hidden="true">↑</span> Upload document</button>
+  <div class="upload-label"><div class="file-title" id="fileName">Choose a document or drag it here</div><div class="subtle" id="fileHint">Word (.docx, .docm), OpenDocument (.odt), RTF, or notes (.txt)</div></div>
+  <button class="textbtn" id="reset" hidden>Clear</button>
+</section>
+<div class="actionsline">
+  <button class="textbtn" id="pasteToggle" aria-expanded="false">Paste footnotes instead</button>
+  <span aria-hidden="true">·</span><button class="textbtn" id="example">Try an example</button>
+  <span class="privacy">Private: documents are processed on your device.</span>
+</div>
+<div id="error" class="message" role="alert"></div>
+<section id="pastePanel" class="paste-panel">
+  <label for="pasteInput">Paste footnotes or endnotes</label>
+  <textarea id="pasteInput" placeholder="Paste one note per line, or separate notes with numbers. Use *asterisks* around italicized titles if needed."></textarea>
+  <button id="processPaste" class="primary">Generate bibliography</button>
+</section>
+<div id="stats" class="stats" aria-live="polite" hidden></div>
+<div class="workspace">
+  <section class="panel" aria-labelledby="resultTitle">
+    <div class="panelhead"><div><h2 id="resultTitle">Works cited</h2><p id="resultHint">Editable bibliography</p></div><div id="copyButtons"><button class="secondary" id="copy" disabled>Copy with formatting</button><button class="secondary" id="plain" disabled>Copy text</button></div></div>
+    <div id="output" class="empty" contenteditable="false" role="textbox" aria-label="Editable works cited" aria-multiline="true"><div class="empty-inner"><span class="empty-symbol" aria-hidden="true">¶</span>Upload a document to generate your works cited list.</div></div>
+    <div class="foot"><span id="outputNote">Book and journal titles retain italics when copied with formatting.</span><span id="copyStatus" role="status" aria-live="polite"></span></div>
+  </section>
+  <aside class="panel sidebar">
+    <h2>Citation style</h2>
+    <fieldset aria-label="Citation style">
+      <label class="option"><input type="radio" name="style" value="mhra" checked><span><b>MHRA</b><small>4th edition</small></span></label>
+      <label class="option"><input type="radio" name="style" value="chicago"><span><b>Chicago</b><small>18th · Notes &amp; bibliography</small></span></label>
+      <label class="option"><input type="radio" name="style" value="mla"><span><b>MLA</b><small>9th edition</small></span></label>
+      <label class="option"><input type="radio" name="style" value="apa"><span><b>APA</b><small>7th edition</small></span></label>
+    </fieldset>
+    <hr><p class="note">Review the generated entries before submitting. Missing information is marked in square brackets; ambiguous notes are listed below.</p>
+  </aside>
+</div>
+<details id="review" class="review" hidden><summary id="reviewTitle">Review notes</summary><div id="reviewList" class="review-list"></div></details>
+<details id="sources" class="review" hidden><summary id="sourcesTitle">Citation sources</summary><div id="sourceList" class="review-list"></div></details>
+<footer><span>Free research utility · No document storage or account required.</span><span><a href="https://www.mhra.org.uk/style/" target="_blank" rel="noopener">MHRA</a> · <a href="https://www.chicagomanualofstyle.org/tools_citationguide.html" target="_blank" rel="noopener">Chicago</a> · <a href="https://style.mla.org/works-cited/citations-by-format/" target="_blank" rel="noopener">MLA</a> · <a href="https://apastyle.apa.org/" target="_blank" rel="noopener">APA</a></span></footer>
+</main>
+<script type="module">
+const engine=(()=>{
+/**
+ * Local, heuristic footnote-to-bibliography engine.
+ * The private-use delimiters enclose italic text extracted from document runs.
+ */
+const OPEN = '\uE000', CLOSE = '\uE001';
+const yearRE = /\b(?:1[0-9]{3}|20[0-9]{2}|21[0-9]{2})(?:[a-z])?\b/;
+const rangeRE = /\d{1,5}\s*[-–—]\s*\d{1,5}/;
+const missing = field => '[' + field.toUpperCase() + ' MISSING]';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ital = s => '<i>' + esc(s) + '</i>';
+const strip = s => String(s ?? '').replace(/[\uE000\uE001]/g,'').replace(/\*/g,'').trim();
+const trim = s => strip(s).replace(/^[\s,:;.]+|[\s,:;.]+$/g,'').trim();
+const norm = s => strip(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const nTitle = s => norm(s).replace(/^(?:the|a|an) /,'');
+const quoteRE = /[‘“"]([^’”"]+)[’”"]|'([^']+)'/;
+// A quoted title may contain apostrophes, so use closing quote followed by a separator.
+const quotedTitleRE = /(?:‘(.+?)’(?=\s*(?:[,.;:\)])|\s+in\b|$)|“(.+?)”|"(.*?)"|'(.+?)'(?=\s*(?:[,.;:\)])|\s+in\b|$))/;
+const locRE = /^(?:p{1,2}\.?\s*)?(?:\d+[a-z]?|[ivxlcdm]+)(?:\s*[-–—]\s*(?:\d+[a-z]?|[ivxlcdm]+))?(?:\s*,\s*(?:\d+[a-z]?|[ivxlcdm]+)(?:\s*[-–—]\s*\d+)?)?(?:\s*(?:ff\.?|f\.?|n\.?\s*\d+))?$/i;
+const removePrefix = s => s.replace(/^\s*(?:\d+[.)]\s+)?(?:\s*(?:see\s+also|see\s+esp\.?|see\s+especially|see|cf\.?|compare|for example|e\.g\.|e\.g|cited in|quoted in|consult|on this, see)\s*[,;:]?\s*)+/i,'').trim();
+const tidyTitle = s => trim(s).replace(/^[‘“"']|[’”"']$/g,'').trim();
+const clean = s => String(s ?? '').replace(/\u00a0/g,' ').replace(/[\u200b\u200e\u200f]/g,'').replace(/\s+/g,' ').replace(/\s+([,;])/g,'$1').trim();
+function splitTop(s, sep=',') {
+  let out=[], start=0, deep=0, quote='', it=false;
+  for(let j=0;j<s.length;j++){
+    let c=s[j];
+    if(c===OPEN){it=true;continue} if(c===CLOSE){it=false;continue}
+    if(it)continue;
+    if(quote){
+      if(c===quote && !(/[’']/.test(c)&&/\p{L}/u.test(s[j+1]||'')&&/\p{L}/u.test(s[j-1]||''))) quote='';
+      continue
+    }
+    if(c==='“'||c==='"'||c==='‘'||(c==="'"&&!/\p{L}/u.test(s[j-1]||''))) {quote=c==='“'?'”':c==='‘'?'’':c;continue}
+    if(c==='('||c==='[')deep++;
+    if(c===')'||c===']')deep=Math.max(0,deep-1);
+    if(c===sep&&!deep){out.push(s.slice(start,j).trim());start=j+1}
+  }
+  out.push(s.slice(start).trim());return out.filter(Boolean);
+}
+function splitCitations(s){
+  // Split semicolons outside title/parenthetical content; also recognize an explicit transition.
+  return splitTop(s,';').flatMap(x=>x.split(/\.\s+(?=(?:See also|See further|Cf\.)\s+)/i)).map(removePrefix).filter(Boolean);
+}
+function stripLocator(s) {
+  let arr=splitTop(s);
+  while(arr.length>1&&locRE.test(trim(arr.at(-1))))arr.pop();
+  return arr.join(', ');
+}
+function parseName(s){
+  let v=trim(s).replace(/\s+(?:\(eds?\.?\)|\(trans\.?\))$/i,'').replace(/,?\s+(?:eds?\.|editors?|trans\.)$/i,'').trim();
+  if(!v)return {given:'',last:''};
+  if(v.includes(',')){let [last,...rest]=v.split(',');return {last:trim(last),given:trim(rest.join(','))}}
+  let words=v.split(/\s+/);if(words.length===1)return {given:'',last:words[0]};
+  // Institutional authors should not be inverted.
+  if(/\b(?:University|Society|Association|Commission|Committee|Council|Church of|Press|Institute|Department|Organization|Organisation|Library|Museum|Government|Office|Academy|Board|Ministry)\b/i.test(v)) return {given:'',last:v};
+  let n=words.length-1;
+  if(/^(?:Jr\.?|Sr\.?|II|III|IV)$/.test(words[n])&&n>0)n--;
+  while(n>0&&/^(?:de|del|della|di|da|dos|du|van|von|der|den|la|le|al|bin|ten|ter)$/i.test(words[n-1]))n--;
+  return {given:words.slice(0,n).join(' '),last:words.slice(n).join(' ')};
+}
+function parseAuthors(s){
+  s=trim(s).replace(/^by\s+/i,'').replace(/\s+(?:et al\.|and others)\.?$/i,';et al.');
+  let editor=/\b(?:ed\.|eds\.|editor|editors)\)?\s*$/i.test(s);
+  s=s.replace(/,?\s*\(?\b(?:eds?\.?|editors?)\)?$/i,'').trim();
+  let chunks=s.split(/\s+(?:and|&)\s+|\s*;\s*/i).map(x=>trim(x)).filter(Boolean);
+  const list=[];
+  for(let c of chunks){
+    if(c==='et al'){list.push({last:'et al.',given:''});continue}
+    // Oxford-comma lists of natural-order names.
+    let a=c.split(/\s*,\s*/);
+    if(a.length>=2&&a.every(x=>x.includes(' ')))a.forEach(x=>list.push(parseName(x)));
+    else list.push(parseName(c));
+  }
+  return {authors:list.filter(x=>x.last),editor};
+}
+const authorLast = r=>r.authors?.[0]?.last||'';
+const nameNatural = p=>[p.given,p.last].filter(Boolean).join(' ');
+const nameInvert = p=>p.given?p.last+', '+p.given:p.last;
+const initials = given=>given.split(/\s+/).filter(Boolean).map(w=>w.split('-').map(x=>x[0]?.toUpperCase()+'.').join('-')).join(' ');
+function authorsText(r,style){
+  let names=r.authors||[];
+  if(!names.length)return missing('author');
+  if(style==='mhra'&&(names.length>3||names.some(n=>n.last==='et al.')))return nameInvert(names[0])+', and others';
+  if(style==='mla'&&(names.length>2||names.some(n=>n.last==='et al.')))return nameInvert(names[0])+', et al.';
+  if(style==='chicago'&&(names.length>6||names.some(n=>n.last==='et al.')))return nameInvert(names[0])+', et al.';
+  let a=names.map((p,i)=>style==='apa'?p.last+(p.given?', '+initials(p.given):''):i===0?nameInvert(p):nameNatural(p));
+  if(a.length>1){let last=a.pop();return a.join(', ')+(a.length>1||style!=='chicago'?', ':' ')+(style==='apa'?'& ':'and ')+last}
+  return a[0];
+}
+function looksAuthor(s){
+  let t=trim(s);
+  if(!t||t.length>155||yearRE.test(t)||/[!?;:]/.test(t))return false;
+  if(/^(?:The author|For |In |As |This |These |There |It |On |At |With |From |He |She |They |Note |See |A discussion)/i.test(t))return false;
+  // Name words, including initials and some particles, but not a sentence of commentary.
+  return t.split(/\s+/).length<=15 && t.split(/\s+/).filter(w=>/^[\p{Lu}\d]/u.test(w)).length>=1 &&
+    !/\b(?:argues|suggests|discusses|writes|notes|claims|observes|explains|says|demonstrates|refers|according|mentioned|quoted|here|therefore)\b/i.test(t)
+}
+function splitAuthorTitle(s){
+  // If document formatting is available it is a considerably stronger signal than commas.
+  let i=s.indexOf(OPEN), q=s.match(quotedTitleRE);
+  if(q && (i<0||q.index<i)){
+    let a=trim(s.slice(0,q.index));
+    if(looksAuthor(a)||!a)return {a,title:tidyTitle(q.slice(1).find(Boolean)),rest:s.slice(q.index+q[0].length),quoted:true,certain:true};
+  }
+  if(i>=0){
+    let j=s.indexOf(CLOSE,i+1);
+    if(j>=0){let a=trim(s.slice(0,i));const prev=splitTop(a);
+      if(prev.length===2&&looksAuthor(prev[0])&&prev[0].split(/\s+/).length>1&&prev[1].split(/\s+/).length>1&&yearRE.test(s.slice(j+1))){
+        return {a:prev[0],title:tidyTitle(prev[1]),rest:s.slice(i),quoted:true,certain:false};
+      }
+      if(looksAuthor(a)||!a)return {a,title:tidyTitle(s.slice(i+1,j)),rest:s.slice(j+1),quoted:false,certain:true}}
+  }
+  let a=splitTop(s);
+  if(a.length>=2){
+    let ix=1;
+    // Inverted first name already supplied: e.g. Smith, John, Book.
+    if(a.length>=3&&/^[\p{Lu}][\p{L}'’.-]*(?:\s+(?:[\p{Lu}][\p{L}'’.-]*|[A-Z]\.))*$/u.test(trim(a[1]))&&trim(a[0]).split(/\s+/).length===1&& !locRE.test(trim(a[2])) && !/^\(/.test(a[2]))ix=2;
+    let name=a.slice(0,ix).join(', ');
+    // A plain-text title may include its publication parenthesis.
+    let t=a[ix]||'', tail=a.slice(ix+1).join(', '), p=t.search(/\s+\([^)]*(?:\d{4}|:)/);
+    if(p>=0){tail=t.slice(p).trim()+(tail?', '+tail:'');t=t.slice(0,p)}
+    if(looksAuthor(name)&&t&&!locRE.test(trim(t)))return {a:name,title:tidyTitle(t),rest:tail,quoted:/^[‘“"']/.test(t),certain:false};
+  }
+  // Bibliographic prose with surname/author period + title period.
+  let m=s.match(/^(.+?\p{L}{2,})\.\s+(.+?)\.\s+(.+)$/u);
+  if(m&&looksAuthor(m[1]))return {a:m[1],title:tidyTitle(m[2]),rest:m[3],quoted:/^[‘“"']/.test(m[2]),certain:false};
+  // Author/title separated by dash followed by date.
+  m=s.match(/^(.+?)\s+[–—]\s+(.+?)(?:\s+(\([^)]*\d{4}[^)]*\)))?$/);
+  if(m&&looksAuthor(m[1]))return {a:m[1],title:tidyTitle(m[2]),rest:m[3]||'',quoted:false,certain:false};
+  return null;
+}
+function parsePublication(s) {
+  let rest=trim(s), year='', publisher='',place='', edition='',editor='',translator='', volumes='',url='',doi='';
+  let d=rest.match(/(?:https?:\/\/(?:dx\.)?doi\.org\/|\bdoi\s*:\s*)(10\.\d{4,9}\/[^\s<>\]()]+(?:\([^)]*\)[^\s<>\]]*)?)/i);
+  if(d){doi=d[1].replace(/[.,;]+$/,'');rest=rest.replace(d[0],'').trim()}
+  let u=rest.match(/https?:\/\/[^\s<>\]]+/i);if(u){url=u[0].replace(/[.,;)>]+$/,'');rest=rest.replace(u[0],'')}
+  let e=rest.match(/\b((?:\d+(?:st|nd|rd|th)|new|rev(?:ised)?\.?)\s+(?:edn?\.?|edition))\b/i);
+  if(e){edition=e[1];rest=rest.replace(e[0],'')}
+  let v=rest.match(/\b((?:\d+\s+vols?\.?|vols?\.\s*[\divxlcdm]+))\b/i);
+  if(v){volumes=v[1];rest=rest.replace(v[0],'')}
+  let bracket=rest.match(/\(([^()]*(?:\b(?:1[0-9]{3}|20\d{2}|21\d{2})\b|\bn\.d\.|:[^()]+))\)/i);
+  let pub=bracket?bracket[1]:rest;
+  // Extract editor and translator from the information preceding publication.
+  let front=bracket?rest.slice(0,bracket.index):rest;
+  const ed=front.match(/\b(?:ed(?:ited)?\.?\s+by|ed\.\s*|editors?\s*:)\s*([^,(]+(?:,\s*and [^,(]+)?)/i);
+  if(ed){editor=trim(ed[1]);if(!bracket)pub=pub.replace(ed[0],'')}
+  const tr=front.match(/\b(?:trans(?:lated)?\.?\s+by|trans\.\s*)\s*([^,(]+)/i);
+  if(tr){translator=trim(tr[1]);if(!bracket)pub=pub.replace(tr[0],'')}
+  let y=pub.match(yearRE);
+  if(y){year=y[0];let b=trim(pub.slice(0,y.index));b=b.replace(/^\(?\s*/,'').replace(/\s*\(?\s*$/,'');
+    if(b.includes(':')){let [p,...others]=b.split(':');place=trim(p);publisher=trim(others.join(':'))}
+    else {
+      const parts=splitTop(b).map(trim).filter(x=>!locRE.test(x));
+      if(parts.length>1 && /^[\p{Lu}][\p{L}.\s-]+$/u.test(parts[0]) && !/press|publisher|books|house|company|university/i.test(parts[0])){place=parts.shift();publisher=parts.join(', ')}
+      else publisher=parts.join(', ');
+    }
+    publisher=publisher.replace(/^\(|\)$/g,'').trim();
+    // Date-first APA-ish notes may put publication after the year.
+    if(!publisher&&!bracket){let after=trim(pub.slice(y.index+y[0].length).replace(/^\s*\)/,''));after=stripLocator(after);if(after&&!locRE.test(after))publisher=after}
+  }else if(/\bn\.d\./i.test(pub)){year='n.d.';publisher=trim(pub.replace(/\bn\.d\./i,''))}
+  else{
+    let b=stripLocator(pub).replace(/^\s*\(|\)\s*$/g,'').trim();
+    if(b&&!locRE.test(b)&&!/^\d|^ch\.|^bk\.|^section|^s\.v\./i.test(b)&&/\p{L}/u.test(b)){
+      if(b.includes(':')){let [p,...others]=b.split(':');place=trim(p);publisher=trim(others.join(':'))}
+      else if(/press|publish|books|university|house|verlag|gesellschaft|sons|company|inc\.|ltd\./i.test(b))publisher=trim(b)
+    }
+  }
+  return {year,publisher,place,edition,editor,translator,volumes,doi,url};
+}
+function journalData(s){
+  let raw=trim(s), doi='',url='';
+  const d=raw.match(/(?:https?:\/\/(?:dx\.)?doi\.org\/|\bdoi\s*:\s*)(10\.\d{4,9}\/[^\s<>\])]+)/i);
+  if(d){doi=d[1].replace(/[.,;]+$/,'');raw=trim(raw.replace(d[0],''))}
+  let u=raw.match(/https?:\/\/[^\s<>\]]+/i);if(u){url=u[0].replace(/[.,;)>]+$/,'');raw=trim(raw.replace(u[0],''))}
+  let journal='', volume='',issue='',year='',pages='',pageConfidence=false;
+  let y=raw.match(yearRE);if(y)year=y[0];
+  let left=y?trim(raw.slice(0,y.index).replace(/\(\s*$/,'')):raw;
+  let v=left.match(/(?:,?\s+|^)(?:vol(?:ume)?\.?\s*)?(\d+)(?:\s*(?:[.,:]\s*(?:no\.?\s*)?|\(\s*|\s+no\.?\s*|\s+issue\s+)(\d+)\)?)?$/i);
+  if(v){volume=v[1];issue=v[2]||'';journal=trim(left.slice(0,v.index))}
+  else journal=trim(left.replace(/\b(?:vol\.?|no\.?)\s*$/i,''));
+  let tail=y?raw.slice(y.index+year.length).replace(/^\s*\)\s*/, '').trim():'';
+  let r=tail.match(rangeRE);if(r){pages=r[0].replace(/\s*[-–—]\s*/,'–');pageConfidence=true}
+  // Chicago/MLA may have a journal title with year after volume issue, or year before volume.
+  if(!volume&&tail){
+    let m=tail.match(/^[,\s]*vol\.?\s*(\d+)(?:\s*,?\s*no\.?\s*(\d+))?/i);
+    if(m){volume=m[1];issue=m[2]||''}
+  }
+  if(!year&&!volume&&journal){let a=splitTop(journal);if(a.length>1&&locRE.test(trim(a.at(-1))))journal=trim(a[0]);if(locRE.test(journal))journal=''}
+  return {journal,volume,issue,year,pages,doi,url,pageConfidence};
+}
+function chapterData(s){
+  let x=s.replace(/^\s*[,.:]\s*/,'').replace(/^in\s+/i,'').trim(),container='',rest='';
+  let i=x.indexOf(OPEN), j=x.indexOf(CLOSE,i+1);
+  if(i>=0&&j>=0){container=tidyTitle(x.slice(i+1,j));rest=x.slice(j+1)}
+  else{let p=x.search(/\s*\((?=[^)]*\d{4})|,\s*(?:ed\.|edited|eds\.|trans\.)/i);let arr=splitTop(x);if(p>=0){container=tidyTitle(x.slice(0,p));rest=x.slice(p)}else{container=tidyTitle(arr.shift()||'');rest=arr.join(', ')}}
+  let b=parsePublication(rest);
+  let tail=rest.includes(')')?rest.slice(rest.lastIndexOf(')')+1):rest;
+  let range=tail.match(rangeRE);
+  return {...b,container,pages:range?range[0].replace(/\s*[-–—]\s*/,'–'):''}
+}
+function parseOne(raw, noteNo){
+  let s=clean(removePrefix(raw)).replace(/^\s*\d+[.)]\s*/,'').trim();
+  if(!s)return {skip:true};
+  if(/^(?:ibid\.?|idem\.?|id\.?|ibidem)(?=\s|[,.;:]|$)/i.test(s))return {skip:true,short:true};
+  if(/^(?:\d+\s*)?(?:[1-3]\s*)?(?:Gen(?:esis)?|Exod?(?:us)?|Lev(?:iticus)?|Matt?(?:hew)?|Mark|Luke|John|Acts|Rom(?:ans)?|Ps(?:alms)?|Isa(?:iah)?|Rev(?:elation)?|Heb(?:rews)?|Cor(?:inthians)?|Phil(?:ippians)?|Gal(?:atians)?|Eph(?:esians)?|Ezek(?:iel)?|Dan(?:iel)?|Jer(?:emiah)?)\.?\s+\d+[:.]\d+/i.test(s))return {review:'Scripture or other canonical reference (not automatically included)'};
+  // Detect Zotero-like APA date-first quotation, with clear source metadata.
+  let ap=s.match(/^(.+?)\s*\(((?:1[0-9]{3}|20\d{2})[a-z]?)\)\.\s+(.+)$/);
+  if(ap&&looksAuthor(ap[1]))s=ap[1]+', '+ap[3].replace(/\.\s*$/,'')+', '+ap[2];
+  let p=splitAuthorTitle(s);
+  if(!p)return {review:'Could not separate the author and title'};
+  let {authors,editor:editorRole}=parseAuthors(p.a), title=p.title, rest=trim(p.rest);
+  // Ignore or review prose-looking title guesses.
+  if(!title||title.length>400||/^(?:p{1,2}\.|\d|op\. cit\.|loc\. cit\.)/i.test(title))return {review:'Short reference or unclear title'};
+  let r={authors,title,kind:'book',year:'',publisher:'',place:'',source:[noteNo],raw:[strip(raw)],editorRole,issues:[]};
+  if(p.quoted){
+    if(/^in\s+/i.test(rest)){r.kind='chapter';Object.assign(r,chapterData(rest))}
+    else if(/https?:\/\//i.test(rest)&&!yearRE.test(rest)&&!/[,(]\s*\d+\s*\(/.test(rest)){r.kind='web';let u=rest.match(/https?:\/\/[^\s<>]+/i);r.url=u?.[0]?.replace(/[.,;)>]+$/,'');r.container=trim(rest.replace(u?.[0]||'',''))}
+    else {r.kind='article';Object.assign(r,journalData(rest))}
+  } else Object.assign(r,parsePublication(rest));
+  // Full citation information even when author/title markup was inconsistent.
+  if(r.kind==='book'&&r.publisher&&/^(?:p{1,2}\.|\d+[–-]?\d*|at\s+\d)/i.test(r.publisher))r.publisher='';
+  const evidence=Boolean(r.year||r.publisher||r.journal||r.container||r.doi||r.url);
+  if(!evidence){r.short=true;if(!p.certain && (!rest||locRE.test(rest))&&authors.length===0)return {review:'No identifiable publication information'}}
+  if(!p.certain)r.issues.push('Title inferred from punctuation');
+  if(!evidence)r.issues.push('Short or incomplete citation');
+  if(!authors.length)r.issues.push('Author not identified');
+  if(r.kind==='article'&&r.pages)r.issues.push('Verify that the page range is the whole article, not just the cited passage');
+  if(r.kind==='chapter'&&r.pages)r.issues.push('Verify that the page range is the whole chapter, not just the cited passage');
+  if(r.kind==='article'&&!r.journal&&r.short) r.short=true;
+  return {record:r}
+}
+function sameAuthor(a,b){
+  if(!authorLast(a)||!authorLast(b))return !authorLast(a)&&!authorLast(b);
+  if(norm(authorLast(a))!==norm(authorLast(b)))return false;
+  let x=a.authors[0].given,y=b.authors[0].given;
+  return !x||!y||norm(x)===norm(y)||norm(initials(x))===norm(initials(y));
+}
+function compatible(a,b){
+  return sameAuthor(a,b)&&(!a.year||!b.year||a.year===b.year)&&(!a.edition||!b.edition||norm(a.edition)===norm(b.edition))&&(!a.publisher||!b.publisher||norm(a.publisher)===norm(b.publisher)||norm(a.publisher).includes(norm(b.publisher))||norm(b.publisher).includes(norm(a.publisher)));
+}
+function sameTitle(a,b,short=false){
+  let x=nTitle(a.title),y=nTitle(b.title);
+  return x===y||short&&(x.startsWith(y+' ')||y.startsWith(x+' '));
+}
+function enrich(a,b){
+  // Retain a single source entry, using the fuller given names and metadata.
+  if((b.authors?.length||0)>(a.authors?.length||0)||(b.authors[0]?.given?.length||0)>(a.authors[0]?.given?.length||0))a.authors=b.authors;
+  if(b.title.length>a.title.length && (!b.short||a.short))a.title=b.title;
+  if(a.short&&!b.short)a.kind=b.kind;
+  for(let k of ['year','publisher','place','edition','editor','translator','volumes','journal','volume','issue','pages','container','doi','url']){
+    if(!a[k]&&b[k])a[k]=b[k];
+  }
+  a.source=[...new Set([...a.source,...b.source])];a.raw=[...new Set([...a.raw,...b.raw])];
+  a.issues=[...new Set([...a.issues,...b.issues])];a.short=a.short&&b.short;
+  if(!a.short)a.issues=a.issues.filter(x=>x!=='Short or incomplete citation');
+  return a
+}
+function analyzeNotes(notes){
+  let records=[], partials=[], review=[], duplicateCount=0, shorthand=0;
+  for(let i=0;i<notes.length;i++){
+    let note=typeof notes[i]==='string'?{text:notes[i],id:i+1}:notes[i];
+    for(let s of splitCitations(clean(note.text))){
+      let p=parseOne(s,note.id??i+1);
+      if(p.skip){if(p.short)shorthand++;continue}
+      if(!p.record){review.push({note:note.id??i+1,text:strip(s),reason:p.review});continue}
+      let r=p.record;if(r.short){partials.push(r);continue}
+      const matches=records.filter(q=>(r.doi&&q.doi&&norm(r.doi)===norm(q.doi))||(compatible(q,r)&&sameTitle(q,r)));
+      if(matches.length===1){enrich(matches[0],r);duplicateCount++}else records.push(r)
+    }
+  }
+  for(let r of partials){
+    let matches=records.filter(q=>compatible(q,r)&&sameTitle(q,r,true));
+    if(matches.length===1){enrich(matches[0],r);duplicateCount++}
+    else if(matches.length>1){review.push({note:r.source.join(', '),text:r.raw.join('; '),reason:'Short citation matches more than one work'});}
+    else {
+      let existing=records.filter(q=>compatible(q,r)&&sameTitle(q,r));
+      if(existing.length===1){enrich(existing[0],r);duplicateCount++}
+      else records.push(r)
+    }
+  }
+  records.sort((a,b)=>(authorLast(a)||a.title).localeCompare(authorLast(b)||b.title,undefined,{sensitivity:'base'})||nTitle(a.title).localeCompare(nTitle(b.title))||String(a.year).localeCompare(String(b.year)));
+  return {records,review,duplicateCount,shorthand,noteCount:notes.length}
+}
+const pubYear = r=>r.year||missing('publication date');
+const pubName = r=>r.publisher||missing('publisher');
+const placePub = r=>(r.place&&(/^1[0-8]/.test(r.year)||!r.publisher)?r.place+': ':'')+pubName(r);
+const mhraPub=r=>'('+esc(placePub(r))+', '+esc(pubYear(r))+')';
+const extra = (r,style)=>r.doi?(style==='mhra'?'doi:'+esc(r.doi):'https://doi.org/'+esc(r.doi)):r.url?esc(r.url):'';
+const parts=(...v)=>v.filter(Boolean).join(', ');
+const dots=(...v)=>v.filter(Boolean).map(x=>x.replace(/\.$/, '').replace(/”$/, '.”')).map((x,i,a)=>x.endsWith('.”')&&i<a.length-1?x+' ':x+(i<a.length-1?'. ':x.endsWith('.”')?'':'.')).join('');
+const sentenceCase=s=>s? s.charAt(0).toUpperCase()+s.slice(1):s;
+function formatRecord(r,style='mhra'){
+  let a=esc(authorsText(r,style)), t=esc(r.title||missing('title')), ti=ital(r.title||missing('title')), y=esc(pubYear(r)), p=esc(pubName(r)), ed=esc(r.editor||missing('editor')),
+    j=ital(r.journal||missing('journal title')), c=ital(r.container||missing('book title')), pg=esc(r.pages||missing('page range')), v=esc(r.volume||missing('volume')), issue=esc(r.issue||''), e=esc(r.edition), tr=esc(r.translator), vol=esc(r.volumes), link=extra(r,style);
+  // Avoid pretending to know page spans, editors, or dates that were absent in the notes.
+  if(style==='mhra'){
+    if(r.editorRole)a+=' (ed.)';
+    if(r.kind==='article')return parts(a,'‘'+t+'’',j,v+(issue?'.'+issue:'.'+missing('issue number'))+' ('+y+')','pp. '+pg,link||missing('DOI'));
+    if(r.kind==='chapter')return parts(a,'‘'+t+'’','in '+c,'ed. by '+ed+' '+mhraPub(r),'pp. '+pg,link);
+    if(r.kind==='web')return parts(a,'‘'+t+'’',r.container?ital(r.container):missing('website'),y,link||missing('URL'));
+    return parts(a,parts(ti,e,r.editor?'ed. by '+esc(r.editor):'',tr?'trans. by '+tr:'',vol)+' '+mhraPub(r),link)
+  }
+  if(style==='chicago'){
+    if(r.editorRole)a+=', ed.';
+    if(r.kind==='article')return dots(a,'“'+t+'”',j+' '+v+(issue?', no. '+issue:'')+' ('+y+'): '+pg,link);
+    if(r.kind==='chapter')return dots(a,'“'+t+'”','In '+c+', edited by '+ed,p+', '+y,link);
+    if(r.kind==='web')return dots(a,'“'+t+'”',r.container?ital(r.container):missing('website'),y,link||missing('URL'));
+    return dots(a,ti,e,r.editor?'Edited by '+esc(r.editor):'',tr?'Translated by '+tr:'',vol,(r.place&&/^1[0-8]/.test(r.year)?esc(r.place)+': ':'')+p+', '+y,link)
+  }
+  if(style==='mla'){
+    if(r.editorRole)a+=', editor';
+    let tail=r.kind==='article'?parts(j,'vol. '+v,issue?'no. '+issue:'',y,'pp. '+pg,link):r.kind==='chapter'?parts(c,'edited by '+ed,p,y,'pp. '+pg,link):r.kind==='web'?parts(r.container?ital(r.container):missing('website'),y,link||missing('URL')):parts(e,r.editor?'edited by '+esc(r.editor):'',tr?'translated by '+tr:'',vol,p,y,link);
+    return dots(a,r.kind==='book'?ti:'“'+t+'”',tail)
+  }
+  // APA 7; casing is deliberately preserved to avoid altering proper nouns.
+  if(r.editorRole)a+=' (Ed.)';
+  if(r.kind==='article')return dots(a+' ('+y+')',t,j+', '+ital(r.volume||missing('volume'))+(issue?'('+issue+')':'')+', '+pg,link);
+  if(r.kind==='chapter')return dots(a+' ('+y+')',t,'In '+ed+' (Ed.), '+c+' (pp. '+pg+')',p,link);
+  if(r.kind==='web')return dots(a+' ('+y+')',ti,r.container?esc(r.container):missing('website'),link||missing('URL'));
+  return dots(a+' ('+y+')',ti+(e?' ('+e+')': ''),r.editor?'Edited by '+esc(r.editor):'',tr?'Translated by '+tr:'',p,link)
+}
+function formatBibliography(records,style){
+  return records.map(r=>formatRecord(r,style))
+}
+function countMissing(r,style){
+  return (formatRecord(r,style).match(/\[[A-Z ]+ MISSING\]/g)||[]).length
+}
+
+return {analyzeNotes,formatBibliography,countMissing,OPEN,CLOSE}
+})();
+const {analyzeNotes,formatBibliography,countMissing,OPEN,CLOSE}=engine;
+const docs=(()=>{
+
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const WStrict='http://purl.oclc.org/ooxml/wordprocessingml/main';
+const ODF_TEXT='urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+const ODF_STYLE='urn:oasis:names:tc:opendocument:xmlns:style:1.0';
+const ODF_FO='urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0';
+const decoder=new TextDecoder();
+function xml(s) {
+  const d=new DOMParser().parseFromString(s,'application/xml');
+  if(d.getElementsByTagName('parsererror').length)throw Error('The document contains invalid XML.');
+  return d;
+}
+const descendants=(el,local)=>Array.from(el.getElementsByTagNameNS('*',local));
+const children=(el,local)=>Array.from(el.children||[]).filter(x=>x.localName===local);
+const attr=(el,local)=>Array.from(el?.attributes||[]).find(x=>x.localName===local)?.value;
+const limit=64*1024*1024;
+async function unzipEntry(buffer,names){
+  const u=new Uint8Array(buffer),v=new DataView(buffer);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw Error('This is not a readable .docx or .odt file. It may be encrypted or damaged.');
+  const total=v.getUint16(e+10,true),off=v.getUint32(e+16,true);
+  let p=off,result={};
+  for(let n=0;n<total;n++){
+    if(p+46>u.length||v.getUint32(p,true)!==0x02014b50)throw Error('Damaged document archive.');
+    const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),expanded=v.getUint32(p+24,true),fn=v.getUint16(p+28,true),extra=v.getUint16(p+30,true),comment=v.getUint16(p+32,true),local=v.getUint32(p+42,true);
+    const name=decoder.decode(u.subarray(p+46,p+46+fn));p+=46+fn+extra+comment;
+    if(!names.includes(name))continue;
+    if(flags&1)throw Error('Encrypted Word documents are not supported. Save an unencrypted copy first.');
+    if(expanded>limit||size>limit||local+30>u.length)throw Error('A document component exceeds the supported size.');
+    if(v.getUint32(local,true)!==0x04034b50)throw Error('Damaged document archive.');
+    const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);
+    if(start+size>u.length)throw Error('Damaged document archive.');
+    let data=u.subarray(start,start+size);
+    if(method===8){
+      if(typeof DecompressionStream==='undefined')throw Error('Please use a current version of Chrome, Edge, Firefox, or Safari.');
+      let stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader=stream.getReader(),chunks=[];let bytes=0;
+      for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>limit){await reader.cancel();throw Error('Document component is too large.')}chunks.push(value)}
+      data=new Uint8Array(bytes);let pos=0;for(let c of chunks){data.set(c,pos);pos+=c.length}
+    }else if(method!==0)throw Error('This document uses an unsupported ZIP compression method.');
+    if(expanded!==data.length)throw Error('Document component is damaged.');
+    result[name]=decoder.decode(data);
+  }
+  return result
+}
+function getWordStyleMap(source) {
+  if(!source)return new Map();let d=xml(source),map=new Map();
+  for(let st of descendants(d,'style')){
+    let id=attr(st,'styleId'),p=children(st,'rPr')[0],i=p&&children(p,'i')[0],base=children(st,'basedOn')[0];
+    if(id)map.set(id,{italic:i?attr(i,'val')!=='0'&&attr(i,'val')!=='false'&&attr(i,'val')!=='off':null,base:attr(base,'val')});
+  }
+  return map
+}
+function styledItalic(id,map,seen=new Set()){
+  if(!id||seen.has(id))return false;seen.add(id);let s=map.get(id);return s?(s.italic??styledItalic(s.base,map,seen)):false;
+}
+function runText(run){
+  let result='';
+  for(let el of run.children){
+    if(el.localName==='t')result+=el.textContent;
+    else if(el.localName==='tab'||el.localName==='br'||el.localName==='cr')result+=' ';
+    else if(el.localName==='noBreakHyphen')result+='‑';
+    else if(el.localName==='softHyphen')result+='\u00ad';
+  }
+  return result
+}
+function getWordNote(el,map){
+  let out='';
+  for(let para of descendants(el,'p')){
+    let ital=false,part='';
+    let pPr=children(para,'pPr')[0],pStyle=pPr&&children(pPr,'pStyle')[0];
+    for(let run of descendants(para,'r')){
+      // Skip deleted tracked changes and annotation content, retain displayed field results.
+      if(run.closest?.('w\\:del'))continue;
+      const text=runText(run);if(!text)continue;
+      let p=children(run,'rPr')[0],i=p&&children(p,'i')[0],st=p&&children(p,'rStyle')[0];
+      let ri=i?!['0','false','off'].includes(attr(i,'val')):(styledItalic(attr(st,'val'),map)||styledItalic(attr(pStyle,'val'),map));
+      if(ri!==ital){part+=ri?OPEN:CLOSE;ital=ri}
+      part+=text;
+    }
+    if(ital)part+=CLOSE;
+    out+=(out?' ':'')+part;
+  }
+  return out.trim()
+}
+async function readDocx(buffer){
+  let data=await unzipEntry(buffer,['word/footnotes.xml','word/endnotes.xml','word/document.xml','word/styles.xml']);
+  if(!data['word/document.xml'])throw Error('The file is not a valid Word .docx document.');
+  let map=getWordStyleMap(data['word/styles.xml']),order=xml(data['word/document.xml']),notes=[];
+  for(let kind of ['footnote','endnote']){
+    let raw=data['word/'+kind+'s.xml'];if(!raw)continue;
+    let d=xml(raw), items=new Map();
+    for(let el of descendants(d,kind)){
+      const id=attr(el,'id'),t=attr(el,'type');
+      if(id==null||Number(id)<0||['separator','continuationSeparator','continuationNotice'].includes(t))continue;
+      const text=getWordNote(el,map);
+      if(text)items.set(id,text);
+    }
+    let refs=descendants(order,kind+'Reference').map(el=>attr(el,'id')),seen=new Set();
+    if(!refs.length)refs=Array.from(items.keys());
+    let i=0;for(let id of refs){if(seen.has(id)||!items.has(id))continue;seen.add(id);i++;notes.push({id:kind==='endnote'?'E'+i:String(i),text:items.get(id)})}
+  }
+  return notes;
+}
+function odtStyleMap(...docs){
+  let map=new Map();
+  for(let d of docs.filter(Boolean))for(let st of descendants(d,'style')){
+    const name=st.getAttributeNS(ODF_STYLE,'name'),p=children(st,'text-properties')[0];
+    if(name&&p){let value=p.getAttributeNS(ODF_FO,'font-style');if(value)map.set(name,value==='italic'||value==='oblique')}
+  }
+  return map
+}
+function odtNote(el,map){
+  let out='',was=false;
+  function write(t,ital){if(!t)return;if(ital!==was){out+=ital?OPEN:CLOSE;was=ital}out+=t}
+  function walk(n,ital=false){
+    if(n.nodeType===3){write(n.nodeValue,ital);return}
+    if(n.nodeType!==1)return;let st=n.getAttributeNS(ODF_TEXT,'style-name');if(map.has(st))ital=map.get(st);
+    if(n.localName==='s'){write(' '.repeat(Math.min(100,Number(n.getAttributeNS(ODF_TEXT,'c'))||1)),ital);return}
+    if(['tab','line-break'].includes(n.localName)){write(' ',ital);return}
+    for(let ch of n.childNodes)walk(ch,ital);
+    if(n.localName==='p')write(' ',ital)
+  }
+  walk(el);if(was)out+=CLOSE;return out.trim()
+}
+async function readOdt(buffer){
+  const files=await unzipEntry(buffer,['content.xml','styles.xml']);if(!files['content.xml'])throw Error('The file is not a valid OpenDocument text file.');
+  const d=xml(files['content.xml']),map=odtStyleMap(d,files['styles.xml']?xml(files['styles.xml']):null);
+  return descendants(d,'note').map((el,i)=>({id:descendants(el,'note-citation')[0]?.textContent||String(i+1),text:odtNote(descendants(el,'note-body')[0]||el,map)})).filter(n=>n.text)
+}
+function readText(s){
+  // Text files should contain only footnotes. Recognize numbered multiline notes.
+  s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+  if(!s)return [];
+  let numbered=s.split(/\n(?=\s*\d{1,5}[.)\]\t]\s*)/),blocks=numbered.length>1?numbered:s.split(/\n\s*\n|\n(?=\S)/);
+  return blocks.map((t,i)=>{let m=t.match(/^\s*(\d+)[.)\]\t]\s*/);return {id:m?.[1]||String(i+1),text:t.replace(/^\s*\d+[.)\]\t]\s*/,'').replace(/\*([^*\n]+)\*/g,OPEN+'$1'+CLOSE).trim()}}).filter(n=>n.text)
+}
+function readRtf(s){
+  // Collect actual RTF footnote destination groups, respecting escaped braces.
+  let notes=[],stack=[],capture=null,italic=false,skipNext=0,uc=1;
+  function append(t){if(capture&&!stack.at(-1)?.skip){if(italic!==capture.italic){capture.text+=italic?OPEN:CLOSE;capture.italic=italic}capture.text+=t}}
+  for(let i=0;i<s.length;i++){
+    let ch=s[i];
+    if(ch==='{'){stack.push({italic,skip:stack.at(-1)?.skip||false,uc});continue}
+    if(ch==='}'){
+      if(capture&&capture.depth===stack.length){if(capture.italic)capture.text+=CLOSE;notes.push({id:String(notes.length+1),text:capture.text.trim()});capture=null}
+      let last=stack.pop();if(last){italic=last.italic;uc=last.uc}continue
+    }
+    if(ch==='\r'||ch==='\n')continue;
+    if(ch==='\\'){
+      let rest=s.slice(i+1),hex=rest.match(/^'([0-9a-f]{2})/i);
+      if(hex){i+=3;if(skipNext)skipNext--;else append(new TextDecoder('windows-1252').decode(Uint8Array.of(parseInt(hex[1],16))));continue}
+      let c=rest.match(/^([a-z]+)(-?\d+)? ?/i);
+      if(c){
+        let word=c[1].toLowerCase(),num=c[2]===undefined?null:Number(c[2]);i+=c[0].length;
+        if(word==='footnote'&&!capture){capture={depth:stack.length,text:'',italic:false};if(stack.length)stack.at(-1).skip=false}
+        else if(word==='i')italic=num!==0;
+        else if(word==='plain')italic=false;
+        else if(word==='uc')uc=num??1;
+        else if(word==='u'){append(String.fromCharCode((num+65536)%65536));skipNext=uc}
+        else if(['par','line','tab'].includes(word))append(' ');
+        else if(word==='emdash')append('—');else if(word==='endash')append('–');else if(word==='lquote')append('‘');else if(word==='rquote')append('’');else if(word==='ldblquote')append('“');else if(word==='rdblquote')append('”');
+        else if(['fonttbl','colortbl','stylesheet','pict','object','fldinst'].includes(word)&&stack.length)stack.at(-1).skip=true;
+      }else{let symbol=rest[0];i++;if(symbol==='*'){if(stack.length)stack.at(-1).skip=true}else if(skipNext)skipNext--;else if(['{','}','\\'].includes(symbol))append(symbol);else if(symbol==='~')append(' ')}
+      continue
+    }
+    if(skipNext){skipNext--;continue}
+    append(ch)
+  }
+  return notes.filter(n=>n.text)
+}
+async function extractFile(file){
+  if(file.size>100*1024*1024)throw Error('Please choose a document smaller than 100 MB.');
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='docx'||ext==='docm')return await readDocx(await file.arrayBuffer());
+  if(ext==='odt')return await readOdt(await file.arrayBuffer());
+  if(ext==='rtf')return readRtf(await file.text());
+  if(ext==='txt')return readText(await file.text());
+  if(ext==='doc')throw Error('Legacy .doc files must be saved as .docx, .odt, or .rtf first.');
+  throw Error('Choose a .docx, .docm, .odt, .rtf, or .txt file. PDF files are not supported.');
+}
+
+return {extractFile,readText}
+})();
+const {extractFile,readText}=docs;
+
+
+const $=id=>document.getElementById(id);
+const selectors={mhra:'MHRA bibliography', chicago:'Chicago bibliography',mla:'MLA works cited',apa:'APA references'};
+let style='mhra',result=null,edits={},working=false,job=0;
+const output=$('output'),file=$('file');
+const emptyHTML='<div class="empty-inner"><span class="empty-symbol" aria-hidden="true">¶</span>Upload a document to generate your works cited list.</div>';
+function error(message=''){const e=$('error');e.textContent=message;e.classList.toggle('show',!!message)}
+function status(s=''){$('copyStatus').textContent=s}
+function showBusy(b){working=b;$('upload').disabled=b;$('processPaste').disabled=b;$('example').disabled=b;$('upload').textContent=b?'Reading document…':'↑ Upload document'}
+function make(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
+function addStat(html,warning=false){const e=make('span',undefined,'stat'+(warning?' warn':''));e.innerHTML=html;$('stats').append(e)}
+function saveEdits(){if(result&&output.isContentEditable&&output.dataset.edited==='true')edits[style]=output.innerHTML}
+function render(){
+  $('resultTitle').textContent=style==='apa'?'References':style==='mla'?'Works cited':'Works cited';
+  $('resultHint').textContent=selectors[style]+' · editable';
+  $('copy').disabled=$('plain').disabled=!result||!result.records.length;
+  status();
+  if(!result){output.classList.add('empty');output.contentEditable='false';output.innerHTML=emptyHTML;output.dataset.edited='false';$('stats').hidden=$('review').hidden=$('sources').hidden=true;return}
+  const missing=result.records.reduce((n,r)=>n+countMissing(r,style),0);
+  $('stats').hidden=false;$('stats').replaceChildren();
+  addStat('<strong>'+result.noteCount+'</strong> notes');
+  addStat('<strong>'+result.records.length+'</strong> unique works');
+  if(result.duplicateCount||result.shorthand)addStat('<strong>'+(result.duplicateCount+result.shorthand)+'</strong> repeats / short notes');
+  if(missing)addStat('<strong>'+missing+'</strong> missing fields',true);
+  if(result.review.length)addStat('<strong>'+result.review.length+'</strong> notes for review',true);
+  if(result.records.length){
+    output.classList.remove('empty');output.contentEditable='true';
+    output.innerHTML=edits[style]??formatBibliography(result.records,style).map(html=>'<p>'+html.replace(/\[([A-Z ]+ MISSING)\]/g,'<span class="placeholder">[$1]</span>')+'</p>').join('');
+    output.dataset.edited=edits[style]?'true':'false';
+    $('outputNote').textContent='You can edit the entries and replace bracketed placeholders before copying.';
+  }else{output.classList.add('empty');output.contentEditable='false';output.innerHTML='<div class="empty-inner">No complete or recognizable citations were found. Check notes for review below, or try pasting the footnotes.</div>'}
+  $('review').hidden=!result.review.length;
+  $('reviewTitle').textContent='Notes requiring review ('+result.review.length+')';
+  $('reviewList').replaceChildren();
+  for(const r of result.review){let item=make('div',undefined,'review-item');item.append(make('p','Note '+r.note),make('p',r.text,'raw'),make('p',r.reason,'reason'));$('reviewList').append(item)}
+  $('sources').hidden=!result.records.length;
+  $('sourcesTitle').textContent='Original citations and verification notes ('+result.records.length+')';
+  $('sourceList').replaceChildren();
+  for(const r of result.records){
+    let item=make('div',undefined,'review-item');item.append(make('p',r.title),make('p','Note '+r.source.join(', '),'subtle'));
+    for(const raw of r.raw)item.append(make('p',raw,'raw'));
+    for(const issue of r.issues)item.append(make('p',issue,'reason'));
+    $('sourceList').append(item);
+  }
+}
+async function loadFile(f){
+  if(!f)return;let id=++job;showBusy(true);error();$('fileName').textContent=f.name;$('fileHint').textContent='Reading footnotes and endnotes…';$('reset').hidden=false;result=null;edits={};render();
+  try{
+    const notes=await extractFile(f);if(id!==job)return;
+    if(!notes.length){$('fileHint').textContent='No footnotes or endnotes found';error('No actual footnotes or endnotes were detected. If your notes are typed manually, paste them into the notes box instead.');return}
+    result=analyzeNotes(notes);edits={};$('fileHint').textContent=notes.length+' notes extracted';render();
+  }catch(e){if(id===job){$('fileHint').textContent='Unable to read document';error(e.message||'Could not open the document.')}}
+  finally{if(id===job){showBusy(false);file.value=''}}
+}
+function fromText(s,example=false){
+  ++job;showBusy(false);error();let notes=readText(s);
+  if(!notes.length){error('Paste at least one footnote to get started.');return}
+  $('fileName').textContent=example?'Example document':'Pasted footnotes';$('fileHint').textContent=notes.length+' notes extracted';$('reset').hidden=false;
+  result=analyzeNotes(notes);edits={};render();$('pastePanel').classList.remove('show');$('pasteToggle').setAttribute('aria-expanded','false')
+}
+$('upload').addEventListener('click',()=>file.click());file.addEventListener('change',()=>loadFile(file.files[0]));
+let drop=$('dropZone');
+for(const e of ['dragenter','dragover'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('dragging')});
+for(const e of ['dragleave','drop'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('dragging')});
+drop.addEventListener('drop',ev=>loadFile(ev.dataTransfer.files[0]));
+$('reset').addEventListener('click',()=>{++job;showBusy(false);error();result=null;edits={};file.value='';$('pasteInput').value='';$('fileName').textContent='Choose a document or drag it here';$('fileHint').textContent='Word (.docx, .docm), OpenDocument (.odt), RTF, or notes (.txt)';$('reset').hidden=true;render()});
+$('pasteToggle').addEventListener('click',()=>{let show=$('pastePanel').classList.toggle('show');$('pasteToggle').setAttribute('aria-expanded',String(show));if(show)$('pasteInput').focus()});
+$('processPaste').addEventListener('click',()=>fromText($('pasteInput').value));
+$('example').addEventListener('click',()=>{fromText(`1. E. B. Pusey, *The Doctrine of the Real Presence* (Oxford: Parker, 1855), p. 43.
+2. Jane Austen, *Persuasion* (London: John Murray, 1818), pp. 33–34.
+3. Pusey, *Doctrine of the Real Presence*, p. 62.
+4. Ibid., p. 73.
+5. Sarah Green, ‘Reading the Early Novel’, *Journal of Literary Studies*, 22.2 (2019), pp. 101–120 (p. 104).
+6. John Smith, *An Introduction to Medieval Poetry*, Cambridge University Press.
+7. Jane Austen, *Persuasion* (London: John Murray, 1818), p. 97.
+8. Thomas Brown, ‘The Reception of Classical Verse’, in *Essays on Poetry*, ed. by Anne Wilson (Oxford University Press, 2014), pp. 35–53.`,true)});
+for(const radio of document.querySelectorAll('input[name=style]'))radio.addEventListener('change',()=>{saveEdits();style=radio.value;render();if(result&&Object.keys(edits).length)status('Your edits are saved separately for each style.')});
+output.addEventListener('input',()=>{output.dataset.edited='true';status('Edited')});
+function copyData(){
+  const clone=output.cloneNode(true);clone.querySelectorAll('span.placeholder').forEach(el=>el.replaceWith(document.createTextNode(el.textContent)));
+  // Use paragraph formatting that Word and Google Docs understand without site CSS.
+  clone.querySelectorAll('p').forEach(p=>{p.setAttribute('style','margin:0 0 9pt 0;padding-left:24pt;text-indent:-24pt;line-height:1.5;font-family:Times New Roman,serif;font-size:12pt')});
+  const plain=output.innerText.replace(/\n{3,}/g,'\n\n').trim();
+  return {plain,html:'<html><body>'+clone.innerHTML+'</body></html>'}
+}
+async function copy(rich){
+  const {plain,html}=copyData();
+  if(!plain)return;
+  try{
+    if(rich&&navigator.clipboard?.write&&typeof ClipboardItem!=='undefined')await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
+    else if(!rich&&navigator.clipboard?.writeText)await navigator.clipboard.writeText(plain);
+    else throw Error('fallback');
+    status(rich?'Copied with formatting':'Copied to clipboard')
+  }catch{
+    let selection=window.getSelection(),range=document.createRange();range.selectNodeContents(output);selection.removeAllRanges();selection.addRange(range);
+    if(rich&&document.execCommand('copy')){selection.removeAllRanges();status('Copied with formatting')}
+    else if(!rich){let ta=document.createElement('textarea');ta.value=plain;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=document.execCommand('copy');ta.remove();status(ok?'Copied to clipboard':'Select the bibliography and copy manually.')}
+    else status('Bibliography selected. Press Ctrl+C or Cmd+C to copy.');
+  }
+}
+$('copy').addEventListener('click',()=>copy(true));$('plain').addEventListener('click',()=>copy(false));
+render()
+
+</script>
+</body>
+</html>
