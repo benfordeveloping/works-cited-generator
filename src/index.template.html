@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn footnotes and endnotes into an editable, alphabetized bibliography. Free, private, and designed for humanities research.">
+<meta name="theme-color" content="#f7f7f4">
+<title>Works Cited Generator</title>
+<style>
+:root{color-scheme:light;--ink:#212522;--muted:#68716b;--border:#dfe3dd;--paper:#fff;--bg:#f7f7f4;--teal:#275b4b;--teal-dark:#194336;--tint:#eaf1ed;--warn:#775b27;--warn-bg:#fff6d9;--radius:12px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.45;cursor:default} button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid #70a993;outline-offset:3px}
+main{max-width:1080px;margin:auto;padding:54px 28px 28px}
+header{display:flex;gap:17px;align-items:flex-start;margin-bottom:31px}
+.mark{height:47px;width:47px;flex:none;display:grid;place-items:center;border:1px solid #cfdacf;border-radius:10px;color:var(--teal);background:var(--tint);font-family:Georgia,serif;font-size:37px;line-height:1;padding-bottom:9px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(32px,4.5vw,47px);letter-spacing:-1.6px;line-height:1.12;margin:0 0 8px}
+header p{color:var(--muted);margin:0;font-size:15px}
+.upload{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:17px 19px;display:flex;align-items:center;gap:17px;box-shadow:0 1px 2px #20282007}
+.upload.dragging{border-color:var(--teal);background:var(--tint);outline:2px dashed var(--teal)}
+.upload-label{min-width:0;flex:1}
+.file-title{font-weight:650;word-break:break-word}
+.subtle{font-size:12px;color:var(--muted)}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal);color:white;border:1px solid var(--teal);padding:10px 15px;border-radius:7px;font-weight:650;white-space:nowrap;min-height:43px}
+.primary:hover:not(:disabled){background:var(--teal-dark)}
+.icon{font-size:19px;font-weight:400;line-height:1}
+.secondary{background:#fff;color:var(--teal-dark);border:1px solid #cbd8d0;border-radius:7px;padding:8px 13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.secondary:hover:not(:disabled){background:var(--tint)}
+.textbtn{border:0;background:transparent;color:var(--teal);padding:4px 0;font-weight:600}
+.textbtn:hover{text-decoration:underline}
+.actionsline{display:flex;align-items:center;gap:14px;margin:10px 4px 26px;font-size:13px;flex-wrap:wrap}
+.actionsline .privacy{margin-left:auto}
+.message{display:none;padding:11px 15px;margin:10px 0;background:#fdf0ee;color:#883f36;border:1px solid #e7c5c0;border-radius:8px;font-size:14px}
+.message.show{display:block}
+.paste-panel{background:white;display:none;border:1px solid var(--border);border-radius:10px;padding:16px;margin:0 0 20px}
+.paste-panel.show{display:block}
+.paste-panel label{display:block;font-weight:650;margin-bottom:8px}
+textarea{width:100%;min-height:128px;border:1px solid var(--border);resize:vertical;padding:11px;border-radius:7px;margin-bottom:10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:19px;align-items:start}
+.panel{border:1px solid var(--border);border-radius:var(--radius);background:white;overflow:hidden;box-shadow:0 1px 2px #20282007}
+.panelhead{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;line-height:1.25;font-weight:650;margin:0}
+.panelhead p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+#copyButtons{display:flex;gap:7px}
+#output{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.7;min-height:365px;padding:29px 28px;overflow-wrap:anywhere}
+#output:not(.empty) p{margin:0 0 14px;padding-left:1.45em;text-indent:-1.45em}
+#output:not(.empty) p:last-child{margin-bottom:0}
+#output.empty{display:grid;place-items:center;text-align:center;color:var(--muted);font-family:system-ui,sans-serif}
+#output.empty .empty-inner{max-width:270px;font-size:14px}
+#output.empty .empty-symbol{display:block;font-size:30px;color:#82948a;margin:0 auto 14px;line-height:1}
+.placeholder{color:#80560f;background:var(--warn-bg);border-radius:2px;text-decoration:none;font-family:system-ui,sans-serif;font-size:.8em;font-weight:650;white-space:normal;letter-spacing:.012em;padding:1px 3px}
+.foot{padding:10px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sidebar{padding:20px}
+.sidebar h2{margin-bottom:15px}
+fieldset{border:0;padding:0;margin:0}
+.option{position:relative;display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;padding:11px 10px;margin-bottom:7px;gap:9px;cursor:pointer;line-height:1.3}
+.option:has(input:checked){background:var(--tint);border-color:#91b4a3}
+.option:hover{border-color:#91b4a3}
+.option input{accent-color:var(--teal);margin:0;flex:none;width:16px;height:16px}
+.option b{font-size:14px;display:block}
+.option small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin:0}
+.stats{margin:0 0 17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.stat{border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:white}
+.stat strong{color:var(--ink);font-weight:650}
+.stat.warn{color:var(--warn);border-color:#e8d8a9;background:#fff9e8}
+.review{margin-top:21px;background:white;border:1px solid var(--border);border-radius:10px;padding:14px 17px}
+.review summary{cursor:pointer;font-weight:600;font-size:14px}
+.review summary::marker{color:var(--teal)}
+.review-list{padding-top:8px}
+.review-item{padding:12px 0;border-top:1px solid var(--border)}
+.review-item:first-child{border-top:0}
+.review-item p{margin:3px 0;font-size:13px;overflow-wrap:anywhere}
+.review-item .raw{color:var(--muted)}
+.review-item .reason{font-size:12px;color:var(--warn)}
+footer{padding:26px 2px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+footer a{color:var(--teal);text-decoration:none} footer a:hover{text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:740px){main{padding:32px 16px}header{gap:11px;margin-bottom:24px}.mark{width:38px;height:38px;font-size:30px}.workspace{grid-template-columns:1fr}.sidebar{grid-row:1}.sidebar fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sidebar .option{margin:0}.sidebar hr,.sidebar .note{display:none}#output{min-height:320px;padding:20px}.upload{padding:13px;flex-wrap:wrap}.upload-label{flex-basis:130px}.actionsline .privacy{margin-left:0;flex-basis:100%}.panelhead{padding:14px}.foot{padding:10px 14px}}
+@media(max-width:390px){#copyButtons .secondary{font-size:12px;padding:7px 8px}.upload .primary{width:100%}.sidebar .option small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark" aria-hidden="true">“</div><div><h1>Works Cited Generator</h1><p>Turn your footnotes and endnotes into an alphabetized bibliography.</p></div></header>
+<section class="upload" id="dropZone" aria-label="Upload document">
+  <input type="file" id="file" accept=".docx,.docm,.doc,.odt,.rtf,.txt" hidden>
+  <button class="primary" id="upload"><span class="icon" aria-hidden="true">↑</span> Upload document</button>
+  <div class="upload-label"><div class="file-title" id="fileName">Choose a document or drag it here</div><div class="subtle" id="fileHint">Word (.docx, .docm), OpenDocument (.odt), RTF, or notes (.txt)</div></div>
+  <button class="textbtn" id="reset" hidden>Clear</button>
+</section>
+<div class="actionsline">
+  <button class="textbtn" id="pasteToggle" aria-expanded="false">Paste footnotes instead</button>
+  <span aria-hidden="true">·</span><button class="textbtn" id="example">Try an example</button>
+  <span class="privacy">Private: documents are processed on your device.</span>
+</div>
+<div id="error" class="message" role="alert"></div>
+<section id="pastePanel" class="paste-panel">
+  <label for="pasteInput">Paste footnotes or endnotes</label>
+  <textarea id="pasteInput" placeholder="Paste one note per line, or separate notes with numbers. Use *asterisks* around italicized titles if needed."></textarea>
+  <button id="processPaste" class="primary">Generate bibliography</button>
+</section>
+<div id="stats" class="stats" aria-live="polite" hidden></div>
+<div class="workspace">
+  <section class="panel" aria-labelledby="resultTitle">
+    <div class="panelhead"><div><h2 id="resultTitle">Works cited</h2><p id="resultHint">Editable bibliography</p></div><div id="copyButtons"><button class="secondary" id="copy" disabled>Copy with formatting</button><button class="secondary" id="plain" disabled>Copy text</button></div></div>
+    <div id="output" class="empty" contenteditable="false" role="textbox" aria-label="Editable works cited" aria-multiline="true"><div class="empty-inner"><span class="empty-symbol" aria-hidden="true">¶</span>Upload a document to generate your works cited list.</div></div>
+    <div class="foot"><span id="outputNote">Book and journal titles retain italics when copied with formatting.</span><span id="copyStatus" role="status" aria-live="polite"></span></div>
+  </section>
+  <aside class="panel sidebar">
+    <h2>Citation style</h2>
+    <fieldset aria-label="Citation style">
+      <label class="option"><input type="radio" name="style" value="mhra" checked><span><b>MHRA</b><small>4th edition</small></span></label>
+      <label class="option"><input type="radio" name="style" value="chicago"><span><b>Chicago</b><small>18th · Notes &amp; bibliography</small></span></label>
+      <label class="option"><input type="radio" name="style" value="mla"><span><b>MLA</b><small>9th edition</small></span></label>
+      <label class="option"><input type="radio" name="style" value="apa"><span><b>APA</b><small>7th edition</small></span></label>
+    </fieldset>
+    <hr><p class="note">Review the generated entries before submitting. Missing information is marked in square brackets; ambiguous notes are listed below.</p>
+  </aside>
+</div>
+<details id="review" class="review" hidden><summary id="reviewTitle">Review notes</summary><div id="reviewList" class="review-list"></div></details>
+<details id="sources" class="review" hidden><summary id="sourcesTitle">Citation sources</summary><div id="sourceList" class="review-list"></div></details>
+<footer><span>Free research utility · No document storage or account required.</span><span><a href="https://www.mhra.org.uk/style/" target="_blank" rel="noopener">MHRA</a> · <a href="https://www.chicagomanualofstyle.org/tools_citationguide.html" target="_blank" rel="noopener">Chicago</a> · <a href="https://style.mla.org/works-cited/citations-by-format/" target="_blank" rel="noopener">MLA</a> · <a href="https://apastyle.apa.org/" target="_blank" rel="noopener">APA</a></span></footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
